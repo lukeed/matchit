@@ -21,7 +21,7 @@ function split(str) {
 
 function isMatch(arr, obj, idx) {
 	idx = arr[idx];
-	return (obj.val === idx && obj.type === STYPE) || (idx === SEP ? obj.type > PTYPE : obj.type !== STYPE && (idx || '').endsWith(obj.end));
+	return (obj.val === idx && obj.type === STYPE) || (idx === SEP ? obj.type > PTYPE : idx === void 0 ? obj.type === OTYPE : obj.type !== STYPE && idx.endsWith(obj.end));
 }
 
 export function match(str, all) {
@@ -57,11 +57,17 @@ export function parse(str) {
 			while (i < len && nxt.charCodeAt(i) !== SLASH) {
 				c = nxt.charCodeAt(i);
 				if (c === QMARK) {
-					x=i; t=OTYPE;
+					t=OTYPE;
+					if (!x) x=i;
 				} else if (c === 46 && sfx.length === 0) {
-					sfx = nxt.substring(x=i);
+					sfx = nxt.substring(i);
+					if (!x) x=i;
 				}
 				i++; // move on
+			}
+
+			if (t === OTYPE && sfx.endsWith('?')) {
+				sfx = sfx.substring(0, sfx.length - 1);
 			}
 
 			out.push({

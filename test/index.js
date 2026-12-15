@@ -332,6 +332,29 @@ test('exec params (querystring)', t => {
 	t.end();
 });
 
+test('parse params (optional, suffix)', t => {
+	const input = ['/:foo.bar?', '/videos/:title.mp4?'];
+	toParse(t, input, [
+		[{ type:3, val:'foo', end:'.bar' }],
+		[{ type:0, val:'videos', end:'' }, { type:3, val:'title', end:'.mp4' }]
+	]);
+});
+
+test('match params (optional, suffix)', t => {
+	const arr = [$.parse('/videos/:title.mp4?')];
+	t.same($.match('/videos', arr), arr[0], 'matches when optional suffixed param is absent');
+	t.same($.match('/videos/buckbunny.mp4', arr), arr[0], 'matches when optional suffixed param is present');
+	t.same($.match('/videos/buckbunny', arr), [], 'does not match present param without suffix');
+	t.end();
+});
+
+test('exec params (optional, suffix)', t => {
+	const arr = $.parse('/videos/:title.mp4?');
+	t.same($.exec('/videos', arr), {}, 'returns empty object when absent');
+	t.same($.exec('/videos/buckbunny.mp4', arr), { title:'buckbunny' }, 'strips suffix when present');
+	t.end();
+});
+
 test('exec empty (no match)', t => {
 	const out = $.exec('foo', PREP[0]);
 	t.is(typeof out, 'object', 'returns an object');
