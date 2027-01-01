@@ -108,7 +108,7 @@ export function exec(str, arr) {
 		x=segs[i]; y=arr[i];
 		if (x === SEP) continue;
 		if (x !== void 0 && y.type | 2 === OTYPE) {
-			out[ y.val ] = x.replace(y.end, '');
+			out[ y.val ] = y.end && x.endsWith(y.end) ? x.slice(0, -y.end.length) : x;
 		}
 	}
 	return out;
