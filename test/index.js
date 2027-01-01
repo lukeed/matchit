@@ -338,3 +338,12 @@ test('exec empty (no match)', t => {
 	t.is(Object.keys(out).length, 0, 'returns an empty object');
 	t.end();
 });
+
+test('exec params (suffix repeated in value)', t => {
+	const url = '/videos/a.mp4b.mp4';
+	const arr = $.match(url, PREP);
+	const out = $.exec(url, arr);
+	t.is(typeof out, 'object', 'returns an object');
+	t.is(out.title, 'a.mp4b', 'only strips the trailing suffix');
+	t.end();
+});
